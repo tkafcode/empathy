@@ -1,0 +1,32 @@
+name: Model Benchmarks
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    paths:
+      - 'empathy/local/model.py'
+      - 'tests/local_model_benchmark/**'
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+      - name: Install dependencies
+        run: |
+          pip install -r requirements.txt
+          pip install pytest-benchmark
+      - name: Run benchmarks
+        run: |
+          pytest tests/local_model_benchmark \
+            --benchmark-only \
+            --benchmark-save=benchmarks/latest.json
+      - name: Upload results
+        uses: actions/upload-artifact@v3
+        with:
+          name: model-benchmarks
+          path: benchmarks/latest.json
